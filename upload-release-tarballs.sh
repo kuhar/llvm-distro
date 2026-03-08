@@ -38,10 +38,13 @@ for tb in "${TARBALLS[@]}"; do
     echo "Error: $tb not found" >&2
     exit 1
   fi
+  echo "  tarball: $tb ($(du -sh "$tb" | cut -f1))"
 done
 
 # Extract clang version from first tarball
-CLANG_VERSION=$(tar tzf "${TARBALLS[0]}" | head -1 | grep -oP 'clang-\K\d+')
+echo "Extracting clang version from ${TARBALLS[0]}..."
+CLANG_VERSION=$(basename "${TARBALLS[0]}" | grep -o 'clang-[0-9]*' | sed 's/clang-//')
+echo "  clang version: $CLANG_VERSION"
 
 # Default title
 if [[ -z "$TITLE" ]]; then
@@ -59,6 +62,13 @@ Tarballs:"
     MESSAGE+=$'\n'"- $(basename "$tb")"
   done
 fi
+
+echo ""
+echo "  tag:     $TAG"
+echo "  title:   $TITLE"
+echo "  message:"
+echo "$MESSAGE" | sed 's/^/    /'
+echo ""
 
 echo "Creating release $TAG with ${#TARBALLS[@]} tarball(s)..."
 gh release create "$TAG" \
